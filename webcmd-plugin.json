@@ -1,0 +1,10 @@
+{
+  "name": "perimeter",
+  "version": "1.0.0",
+  "description": "A self-learning external attack-surface auditor that correlates signals across sites — built as composed webcmd adapters.",
+  "webcmd": ">=0.7.4",
+  "author": {
+    "name": "BINARY_babes",
+    "handle": "dheerajxv"
+  }
+}
