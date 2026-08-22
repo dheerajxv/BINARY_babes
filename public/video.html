@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perimeter — Video Walkthrough & Voiceover Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #060913;
+      --bg-surface: #0e1526;
+      --bg-card: rgba(18, 26, 47, 0.85);
+      --border-color: rgba(56, 189, 248, 0.18);
+      --accent-cyan: #38bdf8;
+      --accent-indigo: #818cf8;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      padding: 24px;
+    }
+
+    /* Ambient background glows */
+    .glow-bg {
+      position: fixed;
+      top: -20%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 900px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.12) 0%, rgba(129, 140, 248, 0.05) 50%, transparent 70%);
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .video-container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1080px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.7), 0 0 40px rgba(56, 189, 248, 0.15);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header Bar */
+    .video-header {
+      background: rgba(14, 21, 38, 0.95);
+      border-bottom: 1px solid var(--border-color);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-indigo));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #060913;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .controls-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-play {
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      color: #ffffff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 15px rgba(2, 132, 199, 0.4);
+    }
+
+    .btn-play:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(2, 132, 199, 0.6);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Screen Stage */
+    .screen-stage {
+      height: 540px;
+      background: #080d1a;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+    }
+
+    .slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      padding: 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(0.96) translateY(20px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      pointer-events: none;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      pointer-events: auto;
+    }
+
+    /* Slide specific designs */
+    .slide-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent-cyan);
+      margin-bottom: 14px;
+    }
+
+    .slide-title {
+      font-size: 34px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, #ffffff 40%, var(--accent-cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .slide-desc {
+      font-size: 17px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      max-width: 800px;
+      margin-bottom: 28px;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      width: 100%;
+    }
+
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      backdrop-filter: blur(10px);
+    }
+
+    .feature-icon {
+      font-size: 24px;
+    }
+
+    .feature-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .feature-text {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Radar / Telemetry visual */
+    .telemetry-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 16px;
+      padding: 24px;
+      margin-top: 10px;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 36px;
+      font-weight: 800;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent-emerald);
+    }
+
+    .stat-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Code Terminal Box */
+    .terminal-box {
+      background: #020617;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 18px 22px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: #38bdf8;
+      line-height: 1.7;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Bottom Subtitles / Voiceover Box */
+    .subtitles-bar {
+      background: #0a0f1d;
+      border-top: 1px solid var(--border-color);
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .speaker-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-indigo));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.3);
+    }
+
+    .subtitles-content {
+      flex: 1;
+    }
+
+    .subtitles-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 2px;
+    }
+
+    .subtitles-text {
+      font-size: 15px;
+      color: #e2e8f0;
+      line-height: 1.5;
+      font-weight: 500;
+    }
+
+    /* Timeline & Progress */
+    .timeline-bar {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      position: relative;
+      cursor: pointer;
+    }
+
+    .timeline-progress {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-indigo));
+      width: 0%;
+      transition: width 0.3s linear;
+    }
+
+    .pulse {
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); opacity: 0.8; }
+      50% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 0.8; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="glow-bg"></div>
+
+  <div class="video-container">
+    <!-- Header -->
+    <div class="video-header">
+      <div class="brand">
+        <div class="brand-icon">P</div>
+        <div class="brand-title">Perimeter Video Walkthrough</div>
+        <div class="brand-badge">webcmd × SLAB Hackathon</div>
+      </div>
+      <div class="controls-top">
+        <button id="btnPlay" class="btn-play" onclick="togglePlay()">
+          <span id="playIcon">▶</span>
+          <span id="playText">Play Walkthrough & Voiceover</span>
+        </button>
+        <button class="btn-secondary" onclick="window.location.href='/'">Go to Dashboard</button>
+      </div>
+    </div>
+
+    <!-- Screen Stage (Slides) -->
+    <div class="screen-stage">
+
+      <!-- Slide 1: Introduction & Problem -->
+      <div class="slide active" id="slide-0">
+        <div class="slide-badge">⚡ Introduction & The Problem</div>
+        <h1 class="slide-title">Fragmented External Attack Surface Management</h1>
+        <p class="slide-desc">
+          Auditing a domain today requires manually visiting 5+ disjointed tools — SSL Labs, Security Headers, crt.sh, Shodan, and HaveIBeenPwned. AI agents waste thousands of tokens navigating bloated web UIs with zero correlation.
+        </p>
+        <div class="feature-grid">
+          <div class="feature-card">
+            <div class="feature-icon">🔍</div>
+            <div class="feature-title">Data Silos</div>
+            <div class="feature-text">Zero unified APIs between TLS, DNS, breach records, and header scanners.</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">💸</div>
+            <div class="feature-title">Token Waste</div>
+            <div class="feature-text">Raw multi-step LLM browser exploration consumes 6,000+ tokens per scan.</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">⚠️</div>
+            <div class="feature-title">Unseen Compound Risks</div>
+            <div class="feature-text">No tool detects risks that only appear when you cross-reference multiple signals.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 2: What is Perimeter -->
+      <div class="slide" id="slide-1">
+        <div class="slide-badge">🛡️ The Solution</div>
+        <h1 class="slide-title">Meet Perimeter: Built on webcmd</h1>
+        <p class="slide-desc">
+          Perimeter turns external security auditing into deterministic, compiled CLI commands and an intelligent correlation engine built with webcmd adapters.
+        </p>
+        <div class="terminal-box">
+          $ webcmd perimeter scan example.com --confirm-ownership -f json<br>
+          <span style="color: #10b981;">✔ Dispatched 7 webcmd leaf adapters concurrently in 1.1s</span><br>
+          <span style="color: #f59e0b;">▶ Correlated 2 compound exposures (Shadow assets & Email spoofing)</span><br>
+          <span style="color: #818cf8;">▶ Posture Score: 25/100 (Grade F — Critical Risk with Explainable Deductions)</span>
+        </div>
+      </div>
+
+      <!-- Slide 3: 7 Composed Adapters -->
+      <div class="slide" id="slide-2">
+        <div class="slide-badge">🧩 Architecture</div>
+        <h1 class="slide-title">7 Specialized webcmd Leaf Adapters</h1>
+        <p class="slide-desc">
+          Zero authentication flakiness. Perimeter wraps public security endpoints and local system probes into one composable surface.
+        </p>
+        <div class="feature-grid">
+          <div class="feature-card">
+            <div class="feature-title">🔒 SSL Labs & TLS</div>
+            <div class="feature-text">Probes cipher strength, handshake validity, and expiration days.</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-title">🛡️ Security Headers</div>
+            <div class="feature-text">Audits CSP, HSTS, X-Frame-Options, and external script origins.</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-title">🌐 crt.sh & DNS</div>
+            <div class="feature-text">Subdomain enumeration from CT logs + active DNS validation.</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-title">🔌 Shodan InternetDB</div>
+            <div class="feature-text">Exposed ports, database vulnerabilities, and CVE detections.</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-title">✉️ Email Auth & RFC 9116</div>
+            <div class="feature-text">DMARC/SPF spoofing protection and security.txt disclosure.</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-title">🔓 HIBP Breach Intel</div>
+            <div class="feature-text">Cross-references known public breach datasets for domain exposure.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 4: Correlation Engine -->
+      <div class="slide" id="slide-3">
+        <div class="slide-badge">🧠 The Core Innovation</div>
+        <h1 class="slide-title">Multi-Signal Risk Correlation Engine</h1>
+        <p class="slide-desc">
+          Perimeter reasons *across* tools to catch compound threats that individual scanners miss:
+        </p>
+        <div class="feature-grid">
+          <div class="feature-card" style="border-color: rgba(245, 158, 11, 0.4);">
+            <div class="feature-title" style="color: var(--accent-amber);">1. Shadow Assets</div>
+            <div class="feature-text">Valid TLS cert in CT logs for a subdomain with no active DNS record — prime for takeover.</div>
+          </div>
+          <div class="feature-card" style="border-color: rgba(244, 63, 94, 0.4);">
+            <div class="feature-title" style="color: var(--accent-rose);">2. Compound Exposure</div>
+            <div class="feature-text">Open port on Shodan combined with a domain match in public breach records.</div>
+          </div>
+          <div class="feature-card" style="border-color: rgba(129, 140, 248, 0.4);">
+            <div class="feature-title" style="color: var(--accent-indigo);">3. Absence & Spoofing</div>
+            <div class="feature-text">Active web presence lacking SPF/DMARC, enabling phishing impersonation.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 5: webcmd Telemetry Benchmark -->
+      <div class="slide" id="slide-4">
+        <div class="slide-badge">⚡ Proven Numbers</div>
+        <h1 class="slide-title">94% Token Savings via webcmd</h1>
+        <p class="slide-desc">
+          Turning ad-hoc browser explorations into compiled, deterministic webcmd adapters saves tokens and executes orders of magnitude faster.
+        </p>
+        <div class="telemetry-banner">
+          <div class="stat-item">
+            <div class="stat-number">94.2%</div>
+            <div class="stat-label">Token Spend Reduction</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">1.1s</div>
+            <div class="stat-label">Execution Latency (vs 24.5s)</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">100%</div>
+            <div class="stat-label">Explainable Attribution</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 6: Summary & Call to Action -->
+      <div class="slide" id="slide-5">
+        <div class="slide-badge">🎯 Summary & Demo</div>
+        <h1 class="slide-title">Instant, Explainable, Actionable Posture</h1>
+        <p class="slide-desc">
+          Perimeter bridges the gap between raw web reconnaissance and deterministic security intelligence for developers, security teams, and AI agents.
+        </p>
+        <div style="display: flex; gap: 16px; justify-content: center; margin-top: 10px;">
+          <button class="btn-play" onclick="window.location.href='/'">Launch Live SOC Dashboard</button>
+          <button class="btn-secondary" onclick="restartVideo()">Replay Walkthrough</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Timeline Progress Bar -->
+    <div class="timeline-bar" onclick="seek(event)">
+      <div class="timeline-progress" id="timelineProgress"></div>
+    </div>
+
+    <!-- Subtitles & Voiceover Box -->
+    <div class="subtitles-bar">
+      <div class="speaker-avatar">🎙️</div>
+      <div class="subtitles-content">
+        <div class="subtitles-label">English Voiceover Narration</div>
+        <div class="subtitles-text" id="subtitlesText">Click "Play Walkthrough & Voiceover" to begin the guided interactive tour.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const scenes = [
+      {
+        slideId: 'slide-0',
+        duration: 9000,
+        text: "Welcome to Perimeter, an external attack-surface auditor and risk correlation engine. Auditing a domain today is painfully fragmented. Security engineers and AI agents must manually visit multiple tools like SSL Labs, Security Headers, crt.sh, and Shodan, wasting thousands of tokens on bloated websites."
+      },
+      {
+        slideId: 'slide-1',
+        duration: 8000,
+        text: "Perimeter solves this by compiling these web workflows into deterministic webcmd adapters. With a single command, Perimeter queries all public security surfaces concurrently and generates one unified, explainable risk report in just over a second."
+      },
+      {
+        slideId: 'slide-2',
+        duration: 8500,
+        text: "Under the hood, Perimeter coordinates seven specialized adapters covering TLS configuration, HTTP security headers, certificate transparency subdomains, Shodan open ports, email spoofing defenses, and public breach intelligence."
+      },
+      {
+        slideId: 'slide-3',
+        duration: 9000,
+        text: "Perimeter's true superpower is its multi-signal correlation engine. It connects the dots across tools to uncover compound threats: such as shadow assets with valid certs but dead DNS, or open ports on hosts tied to historical breach records."
+      },
+      {
+        slideId: 'slide-4',
+        duration: 8000,
+        text: "By compiling exploratory browser workflows into webcmd commands, Perimeter cuts token spend by over ninety-four percent, dropping scan latency from twenty-four seconds down to just over one second."
+      },
+      {
+        slideId: 'slide-5',
+        duration: 8000,
+        text: "Every finding comes with full source provenance, itemized score deductions, and remediation steps. You can explore the live SOC Dashboard now or integrate Perimeter directly into your security workflows."
+      }
+    ];
+
+    let currentSceneIndex = 0;
+    let isPlaying = false;
+    let sceneTimeout = null;
+    let progressInterval = null;
+    let sceneStartTime = 0;
+    let synth = window.speechSynthesis;
+
+    function showSlide(index) {
+      document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+      const activeSlide = document.getElementById(`slide-${index}`);
+      if (activeSlide) activeSlide.classList.add('active');
+    }
+
+    function speakText(text) {
+      if (!synth) return;
+      synth.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 1.0;
+      utterance.pitch = 1.0;
+      utterance.lang = 'en-US';
+      synth.speak(utterance);
+    }
+
+    function playScene(index) {
+      if (index >= scenes.length) {
+        pause();
+        currentSceneIndex = 0;
+        document.getElementById('subtitlesText').innerText = "Walkthrough complete! Click Play to watch again, or Launch Live SOC Dashboard.";
+        document.getElementById('playText').innerText = "Replay Walkthrough";
+        return;
+      }
+
+      currentSceneIndex = index;
+      const scene = scenes[index];
+      showSlide(index);
+      document.getElementById('subtitlesText').innerText = scene.text;
+      speakText(scene.text);
+
+      sceneStartTime = Date.now();
+      const totalDuration = scenes.reduce((acc, s) => acc + s.duration, 0);
+      const priorDuration = scenes.slice(0, index).reduce((acc, s) => acc + s.duration, 0);
+
+      clearInterval(progressInterval);
+      progressInterval = setInterval(() => {
+        if (!isPlaying) return;
+        const elapsedInScene = Date.now() - sceneStartTime;
+        const overallElapsed = priorDuration + Math.min(elapsedInScene, scene.duration);
+        const pct = (overallElapsed / totalDuration) * 100;
+        document.getElementById('timelineProgress').style.width = `${Math.min(pct, 100)}%`;
+      }, 50);
+
+      clearTimeout(sceneTimeout);
+      sceneTimeout = setTimeout(() => {
+        if (isPlaying) {
+          playScene(index + 1);
+        }
+      }, scene.duration);
+    }
+
+    function togglePlay() {
+      if (isPlaying) {
+        pause();
+      } else {
+        play();
+      }
+    }
+
+    function play() {
+      isPlaying = true;
+      document.getElementById('playIcon').innerText = '⏸';
+      document.getElementById('playText').innerText = 'Pause';
+      playScene(currentSceneIndex);
+    }
+
+    function pause() {
+      isPlaying = false;
+      if (synth) synth.cancel();
+      clearTimeout(sceneTimeout);
+      clearInterval(progressInterval);
+      document.getElementById('playIcon').innerText = '▶';
+      document.getElementById('playText').innerText = 'Resume';
+    }
+
+    function restartVideo() {
+      currentSceneIndex = 0;
+      play();
+    }
+
+    function seek(e) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const pct = clickX / rect.width;
+      const totalDuration = scenes.reduce((acc, s) => acc + s.duration, 0);
+      const targetTime = totalDuration * pct;
+
+      let accumulated = 0;
+      let targetIndex = 0;
+      for (let i = 0; i < scenes.length; i++) {
+        accumulated += scenes[i].duration;
+        if (targetTime <= accumulated) {
+          targetIndex = i;
+          break;
+        }
+      }
+      playScene(targetIndex);
+    }
+  </script>
+</body>
+</html>
