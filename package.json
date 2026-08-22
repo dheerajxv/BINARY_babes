@@ -1,0 +1,31 @@
+{
+  "name": "perimeter",
+  "version": "1.0.0",
+  "description": "A self-learning external attack-surface auditor and multi-signal risk correlation engine built as composed webcmd adapters.",
+  "type": "module",
+  "main": "index.js",
+  "bin": {
+    "perimeter": "./index.js"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node test/test_all.js",
+    "demo:benchmark": "node demo/benchmark.js",
+    "demo:improvise": "node demo/improvise.js",
+    "demo:self-heal": "node demo/self_heal.js"
+  },
+  "keywords": [
+    "security",
+    "attack-surface",
+    "audit",
+    "webcmd",
+    "correlation-engine",
+    "recon"
+  ],
+  "author": "BINARY_babes",
+  "license": "MIT",
+  "dependencies": {
+    "@agentrhq/webcmd": "^0.7.4"
+  }
+}

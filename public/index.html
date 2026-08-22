@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PERIMETER — Attack-Surface & Risk Correlation Dashboard</title>
+  <meta name="description" content="A self-learning external attack-surface auditor and multi-signal risk correlation engine built entirely as composed webcmd adapters for the SLAB Hackathon.">
+  <meta name="theme-color" content="#0B0F19">
+  
+  <!-- Fonts: Outfit (Display & UI) + JetBrains Mono (Code & Telemetry) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <!-- Ambient Background Glowing Mesh -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+  <div class="ambient-glow glow-3"></div>
+
+  <!-- App Wrapper -->
+  <div class="app-layout">
+    
+    <!-- Top Navigation Header -->
+    <header class="top-nav" id="topNav">
+      <div class="nav-brand">
+        <div class="brand-icon-shield">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-titles">
+          <div class="brand-main">
+            <span class="brand-name">PERIMETER</span>
+            <span class="brand-badge-soc">SOC AUDITOR</span>
+            <span class="brand-badge-webcmd">webcmd v0.7.4</span>
+          </div>
+          <p class="brand-sub">Multi-Signal Attack Surface Auditor & Correlation Engine • SLAB Hackathon</p>
+        </div>
+      </div>
+
+      <!-- Quick Judge Demo Action Buttons -->
+      <div class="nav-demo-actions">
+        <button class="btn-demo btn-demo-benchmark" id="btnRunBenchmark" title="Run Exploration vs Compiled Benchmark Demo">
+          <span class="demo-icon">🚀</span>
+          <span class="demo-label">Benchmark Demo</span>
+        </button>
+        <button class="btn-demo btn-demo-improvise" id="btnRunImprovise" title="Simulate Dynamic Runtime Adapter Authoring">
+          <span class="demo-icon">⚡</span>
+          <span class="demo-label">Improvise (DNSSEC)</span>
+        </button>
+        <button class="btn-demo btn-demo-selfheal" id="btnRunSelfHeal" title="Simulate Upstream Failure & Self-Healing">
+          <span class="demo-icon">🛡️</span>
+          <span class="demo-label">Self-Healing</span>
+        </button>
+        <button class="btn-demo btn-demo-playbook" id="btnOpenPlaybook" title="Open Autonomous Remediation Playbook">
+          <span class="demo-icon">🛠️</span>
+          <span class="demo-label">Playbook</span>
+        </button>
+        <button class="btn-demo btn-demo-graph" id="btnScrollGraph" title="Jump to Interactive Attack Surface Relationship Graph">
+          <span class="demo-icon">🕸️</span>
+          <span class="demo-label">Attack Graph</span>
+        </button>
+      </div>
+
+      <!-- Right Utility Actions -->
+      <div class="nav-utils">
+        <button class="btn-util" id="btnOpenWebhook" title="Configure Webhook Alerts (Slack/Discord)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span>Webhook</span>
+        </button>
+        <button class="btn-util" id="btnOpenAllowlist" title="Manage Authorized Scan Allowlist">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>Allowlist</span>
+        </button>
+        <button class="btn-util" id="btnExportJson" title="Export Current Report as JSON">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>JSON</span>
+        </button>
+        <button class="btn-util" id="btnPrintReport" title="Print or Export PDF Report">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          <span>Print</span>
+        </button>
+        <button class="btn-util btn-mock-toggle" id="btnToggleMock" title="Toggle between Live Network Scan and Instant Mock Demo">
+          <span class="status-indicator live"></span>
+          <span id="lblModeText">Live API</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Body -->
+    <main class="main-container">
+      
+      <!-- HERO SCAN SECTION -->
+      <section class="hero-scan-section" id="heroSection">
+        <div class="hero-header-text">
+          <h1>External Attack-Surface & Risk Correlation</h1>
+          <p>Composes 7 public webcmd zero-auth leaf adapters into unified, cross-referenced explainable posture intelligence.</p>
+        </div>
+
+        <form class="scan-form-card" id="scanForm" onsubmit="return false;">
+          <div class="input-row">
+            <div class="domain-input-wrapper">
+              <span class="input-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="2" y1="12" x2="22" y2="12"></line>
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                </svg>
+              </span>
+              <input 
+                type="text" 
+                id="inputDomain" 
+                class="domain-input" 
+                placeholder="Enter target domain (e.g. example.com, scanme.nmap.org)..." 
+                value="example.com" 
+                autocomplete="off" 
+                spellcheck="false"
+                required
+              />
+              <button type="button" class="btn-clear-input" id="btnClearInput" title="Clear input">×</button>
+            </div>
+
+            <button type="submit" class="btn-audit-trigger" id="btnSubmitScan">
+              <span class="btn-content-idle">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+                <span>Run Perimeter Audit</span>
+              </span>
+              <span class="btn-content-scanning" style="display:none;">
+                <span class="spinner-sonar"></span>
+                <span>Auditing Signals...</span>
+              </span>
+            </button>
+          </div>
+
+          <!-- Options & Quick Chips Row -->
+          <div class="scan-options-row">
+            <div class="safety-toggle-wrapper">
+              <label class="toggle-switch">
+                <input type="checkbox" id="chkConfirmOwnership" checked>
+                <span class="slider"></span>
+              </label>
+              <label for="chkConfirmOwnership" class="toggle-label" title="Enforces safety check: passes --confirm-ownership flag">
+                <span class="badge-code">--confirm-ownership</span>
+                <span class="label-desc">Explicit Domain Ownership Authorization</span>
+              </label>
+            </div>
+
+            <div class="quick-chips-wrapper">
+              <span class="chips-title">Demo Scopes:</span>
+              <button type="button" class="quick-chip active" data-domain="example.com" title="Scope: Shadow Assets, Missing Headers & Email Spoofing Risk">
+                <span class="chip-dot red"></span>example.com (Shadow Assets)
+              </button>
+              <button type="button" class="quick-chip" data-domain="scanme.nmap.org" title="Scope: Open Port Recon & Shodan Network Intelligence">
+                <span class="chip-dot blue"></span>scanme.nmap.org (Port Recon)
+              </button>
+              <button type="button" class="quick-chip" data-domain="cloudflare.com" title="Scope: Hardened Enterprise Perimeter & DNSSEC Cryptography">
+                <span class="chip-dot green"></span>cloudflare.com (Hardened A+)
+              </button>
+              <button type="button" class="quick-chip" data-domain="github.com" title="Scope: Strict HSTS, CSP & RFC 9116 security.txt">
+                <span class="chip-dot green"></span>github.com (Headers & RFC 9116)
+              </button>
+              <button type="button" class="quick-chip" data-domain="adobe.com" title="Scope: Historical Breach Intelligence (HIBP) & Compound Exposure">
+                <span class="chip-dot amber"></span>adobe.com (Breach Intel)
+              </button>
+              <button type="button" class="quick-chip" data-domain="canva.com" title="Scope: Multi-Signal Compromise & Breach Record">
+                <span class="chip-dot amber"></span>canva.com (Compound Risk)
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- AUDIT IN PROGRESS RADAR PULSE OVERLAY -->
+      <section class="scan-progress-panel" id="scanProgressPanel" style="display:none;">
+        <div class="progress-radar-container">
+          <div class="radar-dish">
+            <div class="radar-beam"></div>
+            <div class="radar-ring ring-1"></div>
+            <div class="radar-ring ring-2"></div>
+            <div class="radar-ring ring-3"></div>
+            <div class="radar-blip blip-1"></div>
+            <div class="radar-blip blip-2"></div>
+            <div class="radar-blip blip-3"></div>
+          </div>
+          <div class="progress-steps-list">
+            <div class="progress-headline">
+              <span class="pulse-dot"></span>
+              <span id="lblProgressStatus">Dispatching 7 webcmd leaf adapters concurrently...</span>
+            </div>
+            <div class="adapter-step-chips" id="adapterStepChips">
+              <div class="adapter-chip running" id="chip-headers"><span>🛡️ headers.check</span></div>
+              <div class="adapter-chip running" id="chip-crtsh"><span>🌐 crtsh.subdomains</span></div>
+              <div class="adapter-chip running" id="chip-shodan"><span>🔌 shodan.ports</span></div>
+              <div class="adapter-chip running" id="chip-emailauth"><span>✉️ emailauth.check</span></div>
+              <div class="adapter-chip running" id="chip-sslabs"><span>🔒 sslabs.scan</span></div>
+              <div class="adapter-chip running" id="chip-hibp"><span>🔓 hibp.domain-check</span></div>
+              <div class="adapter-chip running" id="chip-localprobe"><span>💻 localprobe.whois</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ERROR / SAFETY BLOCK BANNER -->
+      <section class="error-banner-card" id="errorBanner" style="display:none;">
+        <div class="error-icon-box">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        </div>
+        <div class="error-content">
+          <h4 id="lblErrorTitle">Scan Blocked by Safety Guard</h4>
+          <p id="lblErrorMessage">Domain is not in allowed-domains.json and --confirm-ownership flag was not supplied.</p>
+          <div class="error-remediation">
+            <strong>Remediation:</strong> <span id="lblErrorRemediation">Toggle "--confirm-ownership" on or add the domain to your local allowlist.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- RESULTS CONTAINER -->
+      <div class="audit-results-container" id="auditResultsContainer">
+        
+        <!-- ROW 1: EXECUTIVE POSTURE SCORE, DRIFT, & EFFICIENCY TELEMETRY -->
+        <section class="summary-grid-row">
+          
+          <!-- Radial Posture Risk Score Card with Time-Travel Drift -->
+          <div class="glass-card risk-score-card" id="riskScoreCard">
+            <div class="card-header-line">
+              <span class="card-title-badge">EXECUTIVE POSTURE SCORE</span>
+              <div class="header-badges-right">
+                <span class="drift-badge" id="lblDriftBadge">Baseline Scan</span>
+                <span class="target-domain-chip" id="lblTargetDomainChip">example.com</span>
+              </div>
+            </div>
+
+            <div class="score-main-flex">
+              <!-- Animated SVG Gauge -->
+              <div class="gauge-wrapper">
+                <svg class="radial-gauge-svg" viewBox="0 0 120 120">
+                  <circle class="gauge-bg-circle" cx="60" cy="60" r="50" />
+                  <circle class="gauge-bar-circle" id="gaugeProgressCircle" cx="60" cy="60" r="50" />
+                </svg>
+                <div class="gauge-center-text">
+                  <span class="gauge-number" id="lblRiskScoreVal">25</span>
+                  <span class="gauge-max">/100</span>
+                </div>
+              </div>
+
+              <!-- Score Details & Grade -->
+              <div class="score-details-col">
+                <div class="grade-pill-wrapper">
+                  <div class="grade-badge" id="lblGradeBadge">GRADE F</div>
+                  <div class="risk-level-badge" id="lblRiskLevelBadge">Critical Risk</div>
+                </div>
+                <p class="score-tagline" id="lblScoreTagline">
+                  Multiple compound exposures and missing cryptographic protections detected.
+                </p>
+                <div class="score-meta-stats">
+                  <div class="meta-stat-item">
+                    <span class="meta-stat-val" id="lblDeductionCount">7</span>
+                    <span class="meta-stat-lbl">Active Deductions</span>
+                  </div>
+                  <div class="meta-stat-item">
+                    <span class="meta-stat-val" id="lblCorrelatedCount">2</span>
+                    <span class="meta-stat-lbl">Compound Findings</span>
+                  </div>
+                  <div class="meta-stat-item">
+                    <span class="meta-stat-val" id="lblScannedTime">Just now</span>
+                    <span class="meta-stat-lbl">Audited At</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- webcmd Efficiency Telemetry Card -->
+          <div class="glass-card telemetry-card" id="telemetryCard">
+            <div class="card-header-line">
+              <span class="card-title-badge telemetry-badge">⚡ webcmd EFFICIENCY TELEMETRY</span>
+              <span class="badge-compiled-glow">Compiled Command Run</span>
+            </div>
+
+            <div class="telemetry-stats-grid">
+              
+              <!-- Token Savings Column -->
+              <div class="telemetry-metric-box">
+                <div class="metric-top-label">
+                  <span>Token Spend Reduction</span>
+                  <span class="metric-highlight-pct" id="lblTokenReductionPct">93.8%</span>
+                </div>
+                <div class="metric-progress-bar">
+                  <div class="progress-fill token-fill" id="barTokenSavings" style="width: 93.8%;"></div>
+                </div>
+                <div class="metric-comparison-row">
+                  <div class="comp-col cold">
+                    <span class="comp-lbl">Cold LLM Exploration:</span>
+                    <span class="comp-val" id="lblColdTokens">6,220 tokens</span>
+                  </div>
+                  <div class="comp-arrow">➔</div>
+                  <div class="comp-col compiled">
+                    <span class="comp-lbl">webcmd Adapter:</span>
+                    <span class="comp-val" id="lblCompiledTokens">385 tokens</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Latency Savings Column -->
+              <div class="telemetry-metric-box">
+                <div class="metric-top-label">
+                  <span>Audit Latency Reduction</span>
+                  <span class="metric-highlight-pct latency" id="lblLatencyReductionPct">96.4%</span>
+                </div>
+                <div class="metric-progress-bar">
+                  <div class="progress-fill latency-fill" id="barLatencySavings" style="width: 96.4%;"></div>
+                </div>
+                <div class="metric-comparison-row">
+                  <div class="comp-col cold">
+                    <span class="comp-lbl">Uncompiled Multi-Step:</span>
+                    <span class="comp-val" id="lblColdLatency">26.8s</span>
+                  </div>
+                  <div class="comp-arrow">➔</div>
+                  <div class="comp-col compiled">
+                    <span class="comp-lbl">webcmd Concurrent:</span>
+                    <span class="comp-val" id="lblCompiledLatency">0.98s</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Telemetry Footer Note -->
+            <div class="telemetry-footer-banner">
+              <span class="banner-icon">🎯</span>
+              <span><strong>Proven Value Proposition:</strong> Adapters eliminate multi-step LLM DOM parsing & redundant reasoning, reducing token overhead by >93%.</span>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ROW 2: THE CORE INNOVATION — CORRELATED COMPOUND FINDINGS -->
+        <section class="correlated-section" id="correlatedSection">
+          <div class="section-headline">
+            <div class="headline-left">
+              <span class="section-icon">🧠</span>
+              <h2>Multi-Signal Correlated Compound Exposures</h2>
+              <span class="section-badge-count" id="lblCorrelatedFindingsBadge">2 Surfaced</span>
+            </div>
+            <p class="section-subtext">
+              Perimeter connects signals *across* independent leaf adapters to uncover compound security risks that no single tool can see in isolation.
+            </p>
+          </div>
+
+          <div class="correlated-cards-grid" id="correlatedCardsContainer">
+            <!-- Dynamically populated -->
+          </div>
+        </section>
+
+        <!-- ROW 3: INTERACTIVE ATTACK-SURFACE RELATIONSHIP GRAPH -->
+        <section class="graph-section" id="graphSection">
+          <div class="section-headline">
+            <div class="headline-left">
+              <span class="section-icon">🕸️</span>
+              <h2>Interactive Attack-Surface Relationship Graph</h2>
+              <span class="section-badge-count" id="lblGraphNodeCount">Nodes & Relationships</span>
+            </div>
+            <p class="section-subtext">
+              Visual topology mapping the target infrastructure: Root Domain ➔ CT Subdomains ➔ IP Endpoints ➔ Ports & Services ➔ Correlated Threat Flags.
+            </p>
+          </div>
+
+          <div class="glass-card graph-card-container">
+            <div class="graph-legend-bar">
+              <div class="legend-item"><span class="legend-dot root"></span><span>Root Domain</span></div>
+              <div class="legend-item"><span class="legend-dot sub"></span><span>CT Subdomain</span></div>
+              <div class="legend-item"><span class="legend-dot ip"></span><span>Resolved IP</span></div>
+              <div class="legend-item"><span class="legend-dot port"></span><span>Port / Service</span></div>
+              <div class="legend-item"><span class="legend-dot risk"></span><span>Correlated Risk</span></div>
+              <div class="legend-item"><span class="legend-dot script"></span><span>External Script</span></div>
+            </div>
+            <div class="graph-canvas-wrapper" id="graphCanvasWrapper">
+              <svg id="attackSurfaceSvg" class="attack-surface-svg"></svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- ROW 4: REGULATORY COMPLIANCE AUTO-MAPPER -->
+        <section class="compliance-section" id="complianceSection">
+          <div class="section-headline">
+            <div class="headline-left">
+              <span class="section-icon">📋</span>
+              <h2>Regulatory Compliance Auto-Mapper</h2>
+              <span class="section-badge-count">SOC 2 • PCI-DSS • ISO 27001 • CISA</span>
+            </div>
+            <p class="section-subtext">
+              Automated cross-referencing of security posture deductions against enterprise regulatory frameworks.
+            </p>
+          </div>
+
+          <div class="compliance-cards-grid" id="complianceCardsGrid">
+            <!-- Dynamically populated -->
+          </div>
+        </section>
+
+        <!-- ROW 5: 7-ADAPTER DEEP DIVE GRID -->
+        <section class="leaf-adapters-section" id="leafAdaptersSection">
+          <div class="section-headline">
+            <div class="headline-left">
+              <span class="section-icon">🧩</span>
+              <h2>7-Adapter Deep Dive Telemetry</h2>
+              <span class="section-badge-count">All 7 Adapters</span>
+            </div>
+            <p class="section-subtext">
+              Granular telemetry and verification status extracted by each composed leaf command.
+            </p>
+          </div>
+
+          <div class="adapters-grid-7">
+            
+            <!-- 1. SSL / TLS Scanner -->
+            <div class="leaf-card card-sslabs" id="cardTls">
+              <div class="leaf-card-header">
+                <div class="leaf-title-group">
+                  <span class="leaf-icon">🔒</span>
+                  <span class="leaf-name">SSL / TLS Scanner</span>
+                </div>
+                <span class="leaf-cmd-tag">webcmd sslabs scan</span>
+              </div>
+              <div class="leaf-body">
+                <div class="stat-pill-row">
+                  <div class="stat-pill">
+                    <span class="stat-pill-lbl">TLS Grade</span>
+                    <span class="stat-pill-val val-green" id="lblTlsGrade">A+</span>
+                  </div>
+                  <div class="stat-pill">
+                    <span class="stat-pill-lbl">Protocol</span>
+                    <span class="stat-pill-val" id="lblTlsProtocol">TLSv1.3</span>
+                  </div>
+                  <div class="stat-pill">
+                    <span class="stat-pill-lbl">Expiry</span>
+                    <span class="stat-pill-val" id="lblTlsExpiry">66 Days</span>
+                  </div>
+                </div>
+                <div class="leaf-subdetail" id="lblTlsIssues">
+                  <span class="tag-status safe">✔ Valid Cryptographic Perimeter</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Security Headers -->
+            <div class="leaf-card card-headers" id="cardHeaders">
+              <div class="leaf-card-header">
+                <div class="leaf-title-group">
+                  <span class="leaf-icon">🛡️</span>
+                  <span class="leaf-name">Security Headers</span>
+                </div>
+                <span class="leaf-cmd-tag">webcmd headers check</span>
+              </div>
+              <div class="leaf-body">
+                <div class="headers-pills-grid" id="headersPillsContainer">
+                  <!-- CSP, HSTS, X-Frame-Options, etc. -->
+                </div>
+                <div class="leaf-subdetail" id="lblExternalScripts">
+                  <span class="subdetail-lbl">3rd-Party Scripts:</span>
+                  <span class="subdetail-val" id="lblScriptsVal">0 external hosts</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. CT Subdomains -->
+            <div class="leaf-card card-crtsh" id="cardCrtsh">
+              <div class="leaf-card-header">
+                <div class="leaf-title-group">
+                  <span class="leaf-icon">🌐</span>
+                  <span class="leaf-name">CT Subdomains & DNS</span>
+                </div>
+                <span class="leaf-cmd-tag">webcmd crtsh subdomains</span>
+              </div>
+              <div class="leaf-body">
+                <div class="stat-pill-row">
+                  <div class="stat-pill">
+                    <span class="stat-pill-lbl">Discovered</span>
+                    <span class="stat-pill-val" id="lblSubTotal">1</span>
+                  </div>
+                  <div class="stat-pill">
+                    <span class="stat-pill-lbl">Active DNS</span>
+                    <span class="stat-pill-val val-green" id="lblSubActive">0</span>
+                  </div>
+                  <div class="stat-pill">
+                    <span class="stat-pill-lbl">Stale / Shadow</span>
+                    <span class="stat-pill-val val-amber" id="lblSubStale">1</span>
+                  </div>
+                </div>
+                <div class="leaf-subdetail" id="lblSubDetail">
+                  <span class="tag-status warning">⚠ Stale Certificate Discovered</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. Shodan InternetDB -->
+            <div class="leaf-card card-shodan" id="cardShodan">
+              <div class="leaf-card-header">
+                <div class="leaf-title-group">
+                  <span class="leaf-icon">🔌</span>
+                  <span class="leaf-name">Shodan InternetDB</span>
+                </div>
+                <span class="leaf-cmd-tag">webcmd shodan ports</span>
+              </div>
+              <div class="leaf-body">
+                <div class="stat-pill-row">
+                  <div class="stat-pill">
+                    <span class="stat-pill-lbl">Open Ports</span>
+                    <span class="stat-pill-val" id="lblShodanPortsCount">0</span>
+                  </div>
+                  <div class="stat-pill">
+                    <span class="stat-pill-lbl">Database Exposure</span>
+                    <span class="stat-pill-val val-green" id="lblShodanDb">Clean</span>
+                  </div>
+                </div>
+                <div class="leaf-subdetail" id="lblShodanExposures">
+                  <span class="tag-status safe">✔ No Sensitive Ports Exposed</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 5. Email Authentication -->
+            <div class="leaf-card card-emailauth" id="cardEmailAuth">
+              <div class="leaf-card-header">
+                <div class="leaf-title-group">
+                  <span class="leaf-icon">✉️</span>
+                  <span class="leaf-name">Email Authentication</span>
+                </div>
+                <span class="leaf-cmd-tag">webcmd emailauth check</span>
+              </div>
+              <div class="leaf-body">
+                <div class="stat-pill-row">
+                  <div class="stat-pill">
+                    <span class="stat-pill-lbl">SPF Record</span>
+                    <span class="stat-pill-val val-red" id="lblSpfStatus">Missing</span>
+                  </div>
+                  <div class="stat-pill">
+                    <span class="stat-pill-lbl">DMARC Policy</span>
+                    <span class="stat-pill-val val-red" id="lblDmarcStatus">None</span>
+                  </div>
+                  <div class="stat-pill">
+                    <span class="stat-pill-lbl">security.txt</span>
+                    <span class="stat-pill-val" id="lblSecurityTxt">Missing</span>
+                  </div>
+                </div>
+                <div class="leaf-subdetail" id="lblEmailSpoofingRisk">
+                  <span class="tag-status danger">🚨 Domain Vulnerable to Spoofing</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 6. HIBP Breach Exposure -->
+            <div class="leaf-card card-hibp" id="cardHibp">
+              <div class="leaf-card-header">
+                <div class="leaf-title-group">
+                  <span class="leaf-icon">🔓</span>
+                  <span class="leaf-name">HIBP Breach Exposure</span>
+                </div>
+                <span class="leaf-cmd-tag">webcmd hibp domain-check</span>
+              </div>
+              <div class="leaf-body">
+                <div class="stat-pill-row">
+                  <div class="stat-pill">
+                    <span class="stat-pill-lbl">Breach Records</span>
+                    <span class="stat-pill-val val-green" id="lblBreachCount">0</span>
+                  </div>
+                  <div class="stat-pill">
+                    <span class="stat-pill-lbl">Catalog Match</span>
+                    <span class="stat-pill-val" id="lblBreachStatus">Clean</span>
+                  </div>
+                </div>
+                <div class="leaf-subdetail" id="lblBreachDetail">
+                  <span class="tag-status safe">✔ No Public Breach Incidents</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 7. Local Probe (Strategy.LOCAL) -->
+            <div class="leaf-card card-localprobe" id="cardLocalProbe">
+              <div class="leaf-card-header">
+                <div class="leaf-title-group">
+                  <span class="leaf-icon">💻</span>
+                  <span class="leaf-name">Local Probe</span>
+                </div>
+                <span class="leaf-cmd-tag strategy-local">Strategy.LOCAL</span>
+              </div>
+              <div class="leaf-body">
+                <div class="stat-pill-row">
+                  <div class="stat-pill">
+                    <span class="stat-pill-lbl">TCP Latency</span>
+                    <span class="stat-pill-val" id="lblLocalLatency">21 ms</span>
+                  </div>
+                  <div class="stat-pill">
+                    <span class="stat-pill-lbl">Origin</span>
+                    <span class="stat-pill-val">Local Machine</span>
+                  </div>
+                </div>
+                <div class="leaf-subdetail" id="lblLocalNameservers">
+                  <span class="subdetail-lbl">Nameservers:</span>
+                  <span class="subdetail-val mono" id="lblNsList">a.iana-servers.net</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ROW 6: EXPLAINABLE SCORE DEDUCTION BREAKDOWN -->
+        <section class="deductions-section" id="deductionsSection">
+          <div class="section-headline">
+            <div class="headline-left">
+              <span class="section-icon">📊</span>
+              <h2>100% Explainable Score Deduction Breakdown</h2>
+              <span class="section-badge-count" id="lblDeductionsTotalBadge">7 Items</span>
+            </div>
+            <p class="section-subtext">
+              Every point lost is mathematically accounted for from a base 100-point posture score.
+            </p>
+          </div>
+
+          <div class="glass-card deductions-table-card">
+            <table class="deductions-table" id="deductionsTable">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>Detected Issue & Security Impact</th>
+                  <th>Compliance Standards</th>
+                  <th class="text-right">Deduction</th>
+                </tr>
+              </thead>
+              <tbody id="deductionsTableBody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </div> <!-- /audit-results-container -->
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="app-footer">
+      <div class="footer-content">
+        <div class="footer-left">
+          <span>🛡️ <strong>Perimeter</strong> • Built for the <strong>SLAB Hackathon (webcmd × NIT Hamirpur)</strong></span>
+          <span class="footer-sep">•</span>
+          <span>Author: <strong>BINARY_babes</strong> (dheerajxv)</span>
+        </div>
+        <div class="footer-right">
+          <span class="footer-badge">100% Deterministic & Composable</span>
+          <span class="footer-badge">MCP Agent Ready</span>
+        </div>
+      </div>
+    </footer>
+
+  </div> <!-- /app-layout -->
+
+  <!-- MODAL: AUTONOMOUS REMEDIATION PLAYBOOK -->
+  <div class="modal-backdrop" id="modalPlaybook" style="display:none;">
+    <div class="modal-dialog modal-large">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="modal-icon">🛠️</span>
+          <h3>Autonomous Remediation Playbook</h3>
+        </div>
+        <button class="btn-close-modal" onclick="document.getElementById('modalPlaybook').style.display='none'">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-intro">
+          Perimeter auto-generates exact, drop-in configuration snippets to remediate all discovered vulnerabilities for <strong id="lblPlaybookDomain">example.com</strong>.
+        </p>
+
+        <!-- Playbook Tabs -->
+        <div class="playbook-tab-bar">
+          <button class="tab-btn active" data-tab="tab-dns">Cloudflare DNS</button>
+          <button class="tab-btn" data-tab="tab-nginx">NGINX Headers</button>
+          <button class="tab-btn" data-tab="tab-apache">Apache</button>
+          <button class="tab-btn" data-tab="tab-caddy">Caddyfile</button>
+          <button class="tab-btn" data-tab="tab-terraform">Terraform</button>
+        </div>
+
+        <div class="playbook-tab-contents">
+          <!-- DNS Tab -->
+          <div class="tab-pane active" id="tab-dns">
+            <div class="snippet-header">
+              <span>Cloudflare / Route53 TXT Records (SPF & DMARC)</span>
+              <button class="btn-copy-snippet" onclick="copySnippetText('dnsSnippetText')">Copy DNS Records</button>
+            </div>
+            <pre class="snippet-code"><code id="dnsSnippetText">Loading...</code></pre>
+          </div>
+
+          <!-- NGINX Tab -->
+          <div class="tab-pane" id="tab-nginx" style="display:none;">
+            <div class="snippet-header">
+              <span>NGINX Security Headers Configuration Block</span>
+              <button class="btn-copy-snippet" onclick="copySnippetText('nginxSnippetText')">Copy NGINX Config</button>
+            </div>
+            <pre class="snippet-code"><code id="nginxSnippetText">Loading...</code></pre>
+          </div>
+
+          <!-- Apache Tab -->
+          <div class="tab-pane" id="tab-apache" style="display:none;">
+            <div class="snippet-header">
+              <span>Apache .htaccess Header Rules</span>
+              <button class="btn-copy-snippet" onclick="copySnippetText('apacheSnippetText')">Copy Apache Rules</button>
+            </div>
+            <pre class="snippet-code"><code id="apacheSnippetText">Loading...</code></pre>
+          </div>
+
+          <!-- Caddy Tab -->
+          <div class="tab-pane" id="tab-caddy" style="display:none;">
+            <div class="snippet-header">
+              <span>Caddyfile Security Headers</span>
+              <button class="btn-copy-snippet" onclick="copySnippetText('caddySnippetText')">Copy Caddyfile</button>
+            </div>
+            <pre class="snippet-code"><code id="caddySnippetText">Loading...</code></pre>
+          </div>
+
+          <!-- Terraform Tab -->
+          <div class="tab-pane" id="tab-terraform" style="display:none;">
+            <div class="snippet-header">
+              <span>AWS Route53 Terraform Module</span>
+              <button class="btn-copy-snippet" onclick="copySnippetText('terraformSnippetText')">Copy Terraform</button>
+            </div>
+            <pre class="snippet-code"><code id="terraformSnippetText">Loading...</code></pre>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary" onclick="document.getElementById('modalPlaybook').style.display='none'">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: WEBHOOK ALERTS -->
+  <div class="modal-backdrop" id="modalWebhook" style="display:none;">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="modal-icon">🔔</span>
+          <h3>Continuous Monitoring & Webhook Alerts</h3>
+        </div>
+        <button class="btn-close-modal" onclick="document.getElementById('modalWebhook').style.display='none'">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-intro">
+          Dispatch formatted posture alerts to your Slack, Discord, or Incident Response webhook on scan completion.
+        </p>
+
+        <div class="form-group">
+          <label for="inputWebhookUrl">Webhook URL (Slack/Discord/Custom):</label>
+          <input type="url" id="inputWebhookUrl" class="domain-input small" placeholder="https://hooks.slack.com/services/..." value="https://httpbin.org/post">
+        </div>
+
+        <div class="webhook-test-box" id="webhookTestStatus" style="display:none;">
+          <span id="webhookTestMessage">Testing webhook dispatch...</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="btnTestWebhook">Dispatch Test Alert</button>
+        <button class="btn-primary" onclick="document.getElementById('modalWebhook').style.display='none'">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BENCHMARK DEMO -->
+  <div class="modal-backdrop" id="modalBenchmark" style="display:none;">
+    <div class="modal-dialog modal-large">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="modal-icon">🚀</span>
+          <h3>Demo 1: Token Spend & Latency Benchmark</h3>
+        </div>
+        <button class="btn-close-modal" onclick="document.getElementById('modalBenchmark').style.display='none'">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-intro">
+          Demonstrates webcmd's core value proposition: <strong>Cold Exploration Run (Visiting 7 Sites with multi-step LLM)</strong> vs. <strong>Compiled Composed webcmd Command</strong>.
+        </p>
+
+        <div class="benchmark-side-by-side">
+          <!-- Cold Exploration Box -->
+          <div class="bench-box cold-box">
+            <div class="bench-box-title">
+              <span class="badge-bench cold">COLD EXPLORATION RUN</span>
+              <span class="bench-time-cost">~24.5s Latency</span>
+            </div>
+            <ul class="bench-steps-list">
+              <li>🔍 Exploring SSL Labs UI & TLS Handshake...</li>
+              <li>🔍 Parsing securityheaders.com DOM tree...</li>
+              <li>🔍 Scraping crt.sh table schemas...</li>
+              <li>🔍 Inspecting Shodan InternetDB interface...</li>
+              <li>🔍 Auditing DNS, SPF, DMARC, and security.txt...</li>
+            </ul>
+            <div class="bench-cost-card">
+              <div class="cost-stat">
+                <span class="cost-lbl">Token Spend:</span>
+                <span class="cost-val cold-text" id="modalColdTokens">6,180 tokens</span>
+              </div>
+              <div class="cost-stat">
+                <span class="cost-lbl">Execution Time:</span>
+                <span class="cost-val cold-text" id="modalColdTime">24.5 seconds</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Compiled Adapter Box -->
+          <div class="bench-box compiled-box">
+            <div class="bench-box-title">
+              <span class="badge-bench compiled">COMPILED webcmd ADAPTER</span>
+              <span class="bench-time-cost green" id="modalCompiledTime">~0.98s Latency</span>
+            </div>
+            <div class="bench-command-pill">
+              <code>webcmd perimeter scan <span class="bench-domain-text">example.com</span> --confirm-ownership</code>
+            </div>
+            <p class="bench-desc">
+              Executes all 7 typed leaf adapters concurrently in a single deterministic, zero-auth command execution.
+            </p>
+            <div class="bench-cost-card highlight-green">
+              <div class="cost-stat">
+                <span class="cost-lbl">Token Spend:</span>
+                <span class="cost-val green-text" id="modalCompiledTokens">385 tokens</span>
+              </div>
+              <div class="cost-stat">
+                <span class="cost-lbl">Proven Token Savings:</span>
+                <span class="cost-val green-text" id="modalSavingsPct">93.8% Reduction</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-terminal-output" id="benchmarkTerminalOutput">
+          <div class="term-header">Terminal Simulation Log</div>
+          <pre class="term-body" id="benchmarkTerminalText">Running live comparison...</pre>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary" onclick="document.getElementById('modalBenchmark').style.display='none'">Close Demo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: LIVE IMPROVISATION DEMO -->
+  <div class="modal-backdrop" id="modalImprovise" style="display:none;">
+    <div class="modal-dialog modal-large">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="modal-icon">⚡</span>
+          <h3>Demo 2: Live Dynamic Adapter Improvisation</h3>
+        </div>
+        <button class="btn-close-modal" onclick="document.getElementById('modalImprovise').style.display='none'">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-intro">
+          Demonstrates webcmd's ability to author a brand new adapter live on an unfamiliar signal (<strong>DNSSEC Cryptographic Signing</strong>) and integrate it seamlessly into the composite posture report.
+        </p>
+
+        <div class="improvisation-flow">
+          <div class="flow-step">
+            <span class="step-num">1</span>
+            <div class="step-content">
+              <strong>Unfamiliar Signal Detected:</strong>
+              <p>Auditor needs to check DNSSEC cryptographic delegation records, but no pre-built static adapter exists.</p>
+            </div>
+          </div>
+          <div class="flow-step highlight">
+            <span class="step-num">2</span>
+            <div class="step-content">
+              <strong>Runtime Adapter Authoring:</strong>
+              <p>webcmd compiles and registers <code>webcmd dnssec check &lt;domain&gt;</code> in the active runtime.</p>
+              <pre class="code-snippet"><code>cli({ site: 'dnssec', name: 'check', strategy: Strategy.PUBLIC, func: inspectDnssecRecords });</code></pre>
+            </div>
+          </div>
+          <div class="flow-step">
+            <span class="step-num">3</span>
+            <div class="step-content">
+              <strong>Augment Master Report:</strong>
+              <p>Signal folded into composite score and surfaces compound finding with exact adapter provenance.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="improvisation-result-box" id="improvisationResultBox">
+          <div class="res-title">Improvised Signal Result:</div>
+          <div class="res-body" id="improvisationResultText">Authoring and executing...</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary" onclick="document.getElementById('modalImprovise').style.display='none'">Close Demo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SELF-HEALING DEMO -->
+  <div class="modal-backdrop" id="modalSelfHeal" style="display:none;">
+    <div class="modal-dialog modal-large">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="modal-icon">🛡️</span>
+          <h3>Demo 3: Self-Healing & Fault-Tolerance Resilience</h3>
+        </div>
+        <button class="btn-close-modal" onclick="document.getElementById('modalSelfHeal').style.display='none'">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-intro">
+          Demonstrates how webcmd adapters recover from upstream failures, API schema shifts, and network throttling without crashing the orchestrator.
+        </p>
+
+        <div class="self-heal-grid">
+          <div class="fault-item">
+            <span class="fault-badge red">FAULT 1</span>
+            <strong>crt.sh Gateway Timeout (504)</strong>
+            <p>Upstream CT server throttled request.</p>
+            <div class="recovery-tag green">✔ Isolated via Promise.allSettled & fell back to local DNS SAN cache</div>
+          </div>
+          <div class="fault-item">
+            <span class="fault-badge red">FAULT 2</span>
+            <strong>Shodan Rate Limit (429)</strong>
+            <p>Too many requests returned from API.</p>
+            <div class="recovery-tag green">✔ Graceful degradation: active probes continue without stalling orchestrator</div>
+          </div>
+        </div>
+
+        <div class="modal-terminal-output">
+          <div class="term-header">Resilience Telemetry</div>
+          <pre class="term-body" id="selfHealTerminalText">Testing upstream fault tolerance...</pre>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary" onclick="document.getElementById('modalSelfHeal').style.display='none'">Close Demo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ALLOWLIST MANAGER -->
+  <div class="modal-backdrop" id="modalAllowlist" style="display:none;">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="modal-icon">🔐</span>
+          <h3>Domain Authorization Allowlist</h3>
+        </div>
+        <button class="btn-close-modal" onclick="document.getElementById('modalAllowlist').style.display='none'">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-intro">
+          Perimeter enforces ethical security boundaries. Domains listed below can be audited without supplying the <code>--confirm-ownership</code> flag.
+        </p>
+        
+        <div class="allowlist-items-box" id="allowlistItemsBox">
+          <!-- Dynamically populated -->
+        </div>
+
+        <div class="add-allowlist-row">
+          <input type="text" id="inputNewAllowDomain" class="domain-input small" placeholder="Add domain (e.g. test.org)...">
+          <button type="button" class="btn-secondary" id="btnAddAllowDomain">Add Domain</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary" onclick="document.getElementById('modalAllowlist').style.display='none'">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic -->
+  <script src="/app.js"></script>
+</body>
+</html>

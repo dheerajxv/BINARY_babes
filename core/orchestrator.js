@@ -9,6 +9,10 @@ import { performLocalProbe } from '../adapters/localprobe.js';
 import { runCorrelationEngine } from './correlation.js';
 import { calculateRiskScore } from './scoring.js';
 import { TelemetryTracker } from './telemetry.js';
+import { computePostureDrift, saveScanSnapshot } from './history.js';
+import { enrichWithComplianceAndThreats } from './compliance.js';
+import { generateRemediationPlaybook } from './playbook.js';
+import { generateAttackSurfaceGraph } from './graph.js';
 
 /**
  * Runs the full orchestrated Perimeter audit against a target domain.
@@ -66,7 +70,7 @@ export async function runPerimeterScan(domain, kwargs = {}) {
   // Finalize token & latency benchmarking
   const performanceMetrics = telemetry.finish();
 
-  return {
+  const report = {
     domain: cleanDomain,
     risk_score: scoring.score,
     grade: scoring.grade,
@@ -88,11 +92,15 @@ export async function runPerimeterScan(domain, kwargs = {}) {
       subdomains: {
         count: rawResults.crtsh.total_count || 0,
         active: rawResults.crtsh.active_subdomains?.length || 0,
-        stale: rawResults.crtsh.stale_subdomains?.length || 0
+        stale: rawResults.crtsh.stale_subdomains?.length || 0,
+        subdomains: rawResults.crtsh.subdomains || [],
+        stale_subdomains: rawResults.crtsh.stale_subdomains || []
       },
       ports: {
         open_ports: rawResults.shodan.ports || [],
-        sensitive: rawResults.shodan.sensitive_exposures || []
+        target_ip: rawResults.shodan.target_ip || null,
+        sensitive: rawResults.shodan.sensitive_exposures || [],
+        vulnerabilities: rawResults.shodan.vulnerabilities || []
       },
       email_auth: {
         spf_present: Boolean(rawResults.emailauth.spf?.present),
@@ -102,14 +110,33 @@ export async function runPerimeterScan(domain, kwargs = {}) {
       },
       breach_exposure: {
         found: Boolean(rawResults.hibp.found),
-        count: rawResults.hibp.breach_count || 0
+        count: rawResults.hibp.breach_count || 0,
+        breaches: rawResults.hibp.breaches || []
       },
       local_probe: {
         latency_ms: rawResults.localprobe.tcp_latency_ms ?? null,
-        nameservers: rawResults.localprobe.nameservers || []
+        nameservers: rawResults.localprobe.nameservers || [],
+        resolved_endpoints: rawResults.localprobe.resolved_endpoints || []
       }
     },
     telemetry: performanceMetrics,
     generated_at: startTime
   };
+
+  // Compute posture drift & time-travel diff
+  report.drift = computePostureDrift(report);
+
+  // Auto-enrich with compliance frameworks (SOC 2, PCI-DSS, CISA BOD 18-01) & CISA KEV
+  enrichWithComplianceAndThreats(report);
+
+  // Generate autonomous remediation playbook
+  report.playbook = generateRemediationPlaybook(report);
+
+  // Generate attack surface relationship graph
+  report.graph = generateAttackSurfaceGraph(report);
+
+  // Persist snapshot to history
+  saveScanSnapshot(report);
+
+  return report;
 }

@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "perimeter": {
+      "command": "node",
+      "args": ["mcp_server.js"],
+      "description": "Perimeter external attack-surface auditor and risk correlation engine (webcmd adapters)"
+    }
+  }
+}

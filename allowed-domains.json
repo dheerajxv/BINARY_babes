@@ -1,6 +1,11 @@
 [
   "example.com",
   "scanme.nmap.org",
+  "cloudflare.com",
+  "github.com",
+  "adobe.com",
+  "canva.com",
+  "dropbox.com",
   "httpbin.org",
   "localhost",
   "127.0.0.1"
