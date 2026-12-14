@@ -1,0 +1,572 @@
+[
+  {
+    "domain": "scanme.nmap.org",
+    "risk_score": 0,
+    "grade": "F",
+    "risk_level": "Critical Risk",
+    "deductions_count": 13,
+    "correlated_count": 3,
+    "score_breakdown": [
+      {
+        "issue": "Missing Strict-Transport-Security header",
+        "deduction": 10,
+        "category": "HTTP Headers",
+        "compliance_tags": [
+          "PCI-DSS v4.0 (Req 4.1)",
+          "SOC 2 Type II (CC6.6)",
+          "HIPAA (§164.312(e)(1))",
+          "ISO 27001:2022 (A.8.24)"
+        ],
+        "compliance_details": [
+          {
+            "id": "PCI-DSS v4.0",
+            "clause": "Req 4.1",
+            "title": "Strong cryptography in transmission across public networks"
+          },
+          {
+            "id": "SOC 2 Type II",
+            "clause": "CC6.6",
+            "title": "Logical boundary protection & encryption in transit"
+          },
+          {
+            "id": "HIPAA",
+            "clause": "§164.312(e)(1)",
+            "title": "Transmission Security - Encryption specification"
+          },
+          {
+            "id": "ISO 27001:2022",
+            "clause": "A.8.24",
+            "title": "Use of Cryptography"
+          }
+        ]
+      },
+      {
+        "issue": "Missing Content-Security-Policy header",
+        "deduction": 8,
+        "category": "HTTP Headers",
+        "compliance_tags": [
+          "PCI-DSS v4.0 (Req 6.4.3)",
+          "SOC 2 Type II (CC7.1)",
+          "ISO 27001:2022 (A.8.28)"
+        ],
+        "compliance_details": [
+          {
+            "id": "PCI-DSS v4.0",
+            "clause": "Req 6.4.3",
+            "title": "Client-side script authorization & Subresource Integrity"
+          },
+          {
+            "id": "SOC 2 Type II",
+            "clause": "CC7.1",
+            "title": "Vulnerability detection and injection defense"
+          },
+          {
+            "id": "ISO 27001:2022",
+            "clause": "A.8.28",
+            "title": "Secure Coding & Web Application Protection"
+          }
+        ]
+      },
+      {
+        "issue": "Missing X-Frame-Options header",
+        "deduction": 5,
+        "category": "HTTP Headers",
+        "compliance_tags": [
+          "SOC 2 Type II (CC7.1)",
+          "ISO 27001:2022 (A.8.28)"
+        ],
+        "compliance_details": [
+          {
+            "id": "SOC 2 Type II",
+            "clause": "CC7.1",
+            "title": "Defense against clickjacking and UI redressing"
+          },
+          {
+            "id": "ISO 27001:2022",
+            "clause": "A.8.28",
+            "title": "Application Security Controls"
+          }
+        ]
+      },
+      {
+        "issue": "Missing X-Content-Type-Options header",
+        "deduction": 4,
+        "category": "HTTP Headers",
+        "compliance_tags": [],
+        "compliance_details": []
+      },
+      {
+        "issue": "Missing Referrer-Policy header",
+        "deduction": 3,
+        "category": "HTTP Headers",
+        "compliance_tags": [],
+        "compliance_details": []
+      },
+      {
+        "issue": "Missing Permissions-Policy header",
+        "deduction": 3,
+        "category": "HTTP Headers",
+        "compliance_tags": [],
+        "compliance_details": []
+      },
+      {
+        "issue": "Missing DMARC policy record (_dmarc.scanme.nmap.org)",
+        "deduction": 12,
+        "category": "Email Authentication",
+        "compliance_tags": [
+          "CISA BOD 18-01 (Mandate 1.1)",
+          "SOC 2 Type II (CC6.1)",
+          "ISO 27001:2022 (A.8.20)"
+        ],
+        "compliance_details": [
+          {
+            "id": "CISA BOD 18-01",
+            "clause": "Mandate 1.1",
+            "title": "Enforce DMARC with p=reject or p=quarantine"
+          },
+          {
+            "id": "SOC 2 Type II",
+            "clause": "CC6.1",
+            "title": "Protection against organizational domain impersonation"
+          },
+          {
+            "id": "ISO 27001:2022",
+            "clause": "A.8.20",
+            "title": "Network & Email Security Controls"
+          }
+        ]
+      },
+      {
+        "issue": "Missing SPF (Sender Policy Framework) record",
+        "deduction": 10,
+        "category": "Email Authentication",
+        "compliance_tags": [
+          "CISA BOD 18-01 (Mandate 1.2)",
+          "SOC 2 Type II (CC6.1)"
+        ],
+        "compliance_details": [
+          {
+            "id": "CISA BOD 18-01",
+            "clause": "Mandate 1.2",
+            "title": "Publish valid Sender Policy Framework (SPF)"
+          },
+          {
+            "id": "SOC 2 Type II",
+            "clause": "CC6.1",
+            "title": "Email sender verification & spoofing prevention"
+          }
+        ]
+      },
+      {
+        "issue": "Missing security.txt (RFC 9116 vulnerability disclosure policy)",
+        "deduction": 4,
+        "category": "Email Authentication",
+        "compliance_tags": [],
+        "compliance_details": []
+      },
+      {
+        "issue": "TLS handshake failed or port 443 closed",
+        "deduction": 25,
+        "category": "TLS Configuration",
+        "compliance_tags": [
+          "PCI-DSS v4.0 (Req 4.1)",
+          "HIPAA (§164.312(e)(2)(ii))",
+          "NIST CSF (PR.DS-2)"
+        ],
+        "compliance_details": [
+          {
+            "id": "PCI-DSS v4.0",
+            "clause": "Req 4.1",
+            "title": "Deprecate TLS 1.0/1.1 and insecure ciphers"
+          },
+          {
+            "id": "HIPAA",
+            "clause": "§164.312(e)(2)(ii)",
+            "title": "Encryption of Electronic Protected Health Information"
+          },
+          {
+            "id": "NIST CSF",
+            "clause": "PR.DS-2",
+            "title": "Data-in-transit is protected"
+          }
+        ]
+      },
+      {
+        "issue": "Compound: shadow asset (medium)",
+        "deduction": 8,
+        "category": "Correlated Risks",
+        "compliance_tags": [
+          "SOC 2 Type II (CC6.1)",
+          "ISO 27001:2022 (A.8.1)"
+        ],
+        "compliance_details": [
+          {
+            "id": "SOC 2 Type II",
+            "clause": "CC6.1",
+            "title": "Asset Inventory & Decommissioning Management"
+          },
+          {
+            "id": "ISO 27001:2022",
+            "clause": "A.8.1",
+            "title": "User Endpoint and Infrastructure Decommissioning"
+          }
+        ]
+      },
+      {
+        "issue": "Compound: email spoofing exposure (high)",
+        "deduction": 8,
+        "category": "Correlated Risks",
+        "compliance_tags": [],
+        "compliance_details": []
+      },
+      {
+        "issue": "Compound: weak cryptographic perimeter (high)",
+        "deduction": 8,
+        "category": "Correlated Risks",
+        "compliance_tags": [],
+        "compliance_details": []
+      }
+    ],
+    "correlated_findings": [
+      {
+        "type": "shadow_asset",
+        "severity": "medium",
+        "detail": "scanme.nmap.org has a valid certificate in Certificate Transparency logs but no active A/AAAA DNS records — likely forgotten or decommissioned infrastructure vulnerable to takeover",
+        "remediation": "Revoke the certificate or restore/decommission the subdomain DNS and certificates formally",
+        "sources": [
+          {
+            "adapter": "crtsh.subdomains",
+            "checked_at": "2026-08-22T16:15:26.488Z"
+          }
+        ]
+      },
+      {
+        "type": "email_spoofing_exposure",
+        "severity": "high",
+        "detail": "Domain hosts an active web presence but lacks email authentication protection (SPF, DMARC), enabling malicious actors to forge spoofed emails",
+        "remediation": "Publish strict SPF records and deploy a DMARC policy with p=quarantine or p=reject enforcement",
+        "sources": [
+          {
+            "adapter": "emailauth.check",
+            "checked_at": "2026-08-22T16:15:26.497Z"
+          }
+        ]
+      },
+      {
+        "type": "weak_cryptographic_perimeter",
+        "severity": "high",
+        "detail": "TLS configuration evaluated at Grade F: TLS handshake failed: connect ECONNREFUSED 45.33.32.156:443",
+        "remediation": "Upgrade to TLSv1.3, disable deprecated ciphers, and ensure certificates are renewed prior to expiration",
+        "sources": [
+          {
+            "adapter": "sslabs.scan",
+            "checked_at": "2026-08-22T16:15:26.502Z"
+          }
+        ]
+      }
+    ],
+    "raw_summary": {
+      "tls_grade": "F",
+      "days_remaining": null,
+      "missing_headers": [
+        "Strict-Transport-Security",
+        "Content-Security-Policy",
+        "X-Frame-Options",
+        "X-Content-Type-Options",
+        "Referrer-Policy",
+        "Permissions-Policy"
+      ],
+      "open_ports": [],
+      "subdomains_count": 1,
+      "stale_subdomains": 1,
+      "dmarc_policy": "none",
+      "breach_count": 0
+    },
+    "scanned_at": "2026-08-22T16:15:26.487Z"
+  },
+  {
+    "domain": "scanme.nmap.org",
+    "risk_score": 0,
+    "grade": "F",
+    "risk_level": "Critical Risk",
+    "deductions_count": 13,
+    "correlated_count": 3,
+    "score_breakdown": [
+      {
+        "issue": "Missing Strict-Transport-Security header",
+        "deduction": 10,
+        "category": "HTTP Headers",
+        "compliance_tags": [
+          "PCI-DSS v4.0 (Req 4.1)",
+          "SOC 2 Type II (CC6.6)",
+          "HIPAA (§164.312(e)(1))",
+          "ISO 27001:2022 (A.8.24)"
+        ],
+        "compliance_details": [
+          {
+            "id": "PCI-DSS v4.0",
+            "clause": "Req 4.1",
+            "title": "Strong cryptography in transmission across public networks"
+          },
+          {
+            "id": "SOC 2 Type II",
+            "clause": "CC6.6",
+            "title": "Logical boundary protection & encryption in transit"
+          },
+          {
+            "id": "HIPAA",
+            "clause": "§164.312(e)(1)",
+            "title": "Transmission Security - Encryption specification"
+          },
+          {
+            "id": "ISO 27001:2022",
+            "clause": "A.8.24",
+            "title": "Use of Cryptography"
+          }
+        ]
+      },
+      {
+        "issue": "Missing Content-Security-Policy header",
+        "deduction": 8,
+        "category": "HTTP Headers",
+        "compliance_tags": [
+          "PCI-DSS v4.0 (Req 6.4.3)",
+          "SOC 2 Type II (CC7.1)",
+          "ISO 27001:2022 (A.8.28)"
+        ],
+        "compliance_details": [
+          {
+            "id": "PCI-DSS v4.0",
+            "clause": "Req 6.4.3",
+            "title": "Client-side script authorization & Subresource Integrity"
+          },
+          {
+            "id": "SOC 2 Type II",
+            "clause": "CC7.1",
+            "title": "Vulnerability detection and injection defense"
+          },
+          {
+            "id": "ISO 27001:2022",
+            "clause": "A.8.28",
+            "title": "Secure Coding & Web Application Protection"
+          }
+        ]
+      },
+      {
+        "issue": "Missing X-Frame-Options header",
+        "deduction": 5,
+        "category": "HTTP Headers",
+        "compliance_tags": [
+          "SOC 2 Type II (CC7.1)",
+          "ISO 27001:2022 (A.8.28)"
+        ],
+        "compliance_details": [
+          {
+            "id": "SOC 2 Type II",
+            "clause": "CC7.1",
+            "title": "Defense against clickjacking and UI redressing"
+          },
+          {
+            "id": "ISO 27001:2022",
+            "clause": "A.8.28",
+            "title": "Application Security Controls"
+          }
+        ]
+      },
+      {
+        "issue": "Missing X-Content-Type-Options header",
+        "deduction": 4,
+        "category": "HTTP Headers",
+        "compliance_tags": [],
+        "compliance_details": []
+      },
+      {
+        "issue": "Missing Referrer-Policy header",
+        "deduction": 3,
+        "category": "HTTP Headers",
+        "compliance_tags": [],
+        "compliance_details": []
+      },
+      {
+        "issue": "Missing Permissions-Policy header",
+        "deduction": 3,
+        "category": "HTTP Headers",
+        "compliance_tags": [],
+        "compliance_details": []
+      },
+      {
+        "issue": "Missing DMARC policy record (_dmarc.scanme.nmap.org)",
+        "deduction": 12,
+        "category": "Email Authentication",
+        "compliance_tags": [
+          "CISA BOD 18-01 (Mandate 1.1)",
+          "SOC 2 Type II (CC6.1)",
+          "ISO 27001:2022 (A.8.20)"
+        ],
+        "compliance_details": [
+          {
+            "id": "CISA BOD 18-01",
+            "clause": "Mandate 1.1",
+            "title": "Enforce DMARC with p=reject or p=quarantine"
+          },
+          {
+            "id": "SOC 2 Type II",
+            "clause": "CC6.1",
+            "title": "Protection against organizational domain impersonation"
+          },
+          {
+            "id": "ISO 27001:2022",
+            "clause": "A.8.20",
+            "title": "Network & Email Security Controls"
+          }
+        ]
+      },
+      {
+        "issue": "Missing SPF (Sender Policy Framework) record",
+        "deduction": 10,
+        "category": "Email Authentication",
+        "compliance_tags": [
+          "CISA BOD 18-01 (Mandate 1.2)",
+          "SOC 2 Type II (CC6.1)"
+        ],
+        "compliance_details": [
+          {
+            "id": "CISA BOD 18-01",
+            "clause": "Mandate 1.2",
+            "title": "Publish valid Sender Policy Framework (SPF)"
+          },
+          {
+            "id": "SOC 2 Type II",
+            "clause": "CC6.1",
+            "title": "Email sender verification & spoofing prevention"
+          }
+        ]
+      },
+      {
+        "issue": "Missing security.txt (RFC 9116 vulnerability disclosure policy)",
+        "deduction": 4,
+        "category": "Email Authentication",
+        "compliance_tags": [],
+        "compliance_details": []
+      },
+      {
+        "issue": "TLS handshake failed or port 443 closed",
+        "deduction": 25,
+        "category": "TLS Configuration",
+        "compliance_tags": [
+          "PCI-DSS v4.0 (Req 4.1)",
+          "HIPAA (§164.312(e)(2)(ii))",
+          "NIST CSF (PR.DS-2)"
+        ],
+        "compliance_details": [
+          {
+            "id": "PCI-DSS v4.0",
+            "clause": "Req 4.1",
+            "title": "Deprecate TLS 1.0/1.1 and insecure ciphers"
+          },
+          {
+            "id": "HIPAA",
+            "clause": "§164.312(e)(2)(ii)",
+            "title": "Encryption of Electronic Protected Health Information"
+          },
+          {
+            "id": "NIST CSF",
+            "clause": "PR.DS-2",
+            "title": "Data-in-transit is protected"
+          }
+        ]
+      },
+      {
+        "issue": "Compound: shadow asset (medium)",
+        "deduction": 8,
+        "category": "Correlated Risks",
+        "compliance_tags": [
+          "SOC 2 Type II (CC6.1)",
+          "ISO 27001:2022 (A.8.1)"
+        ],
+        "compliance_details": [
+          {
+            "id": "SOC 2 Type II",
+            "clause": "CC6.1",
+            "title": "Asset Inventory & Decommissioning Management"
+          },
+          {
+            "id": "ISO 27001:2022",
+            "clause": "A.8.1",
+            "title": "User Endpoint and Infrastructure Decommissioning"
+          }
+        ]
+      },
+      {
+        "issue": "Compound: email spoofing exposure (high)",
+        "deduction": 8,
+        "category": "Correlated Risks",
+        "compliance_tags": [],
+        "compliance_details": []
+      },
+      {
+        "issue": "Compound: weak cryptographic perimeter (high)",
+        "deduction": 8,
+        "category": "Correlated Risks",
+        "compliance_tags": [],
+        "compliance_details": []
+      }
+    ],
+    "correlated_findings": [
+      {
+        "type": "shadow_asset",
+        "severity": "medium",
+        "detail": "scanme.nmap.org has a valid certificate in Certificate Transparency logs but no active A/AAAA DNS records — likely forgotten or decommissioned infrastructure vulnerable to takeover",
+        "remediation": "Revoke the certificate or restore/decommission the subdomain DNS and certificates formally",
+        "sources": [
+          {
+            "adapter": "crtsh.subdomains",
+            "checked_at": "2026-08-22T16:14:59.163Z"
+          }
+        ]
+      },
+      {
+        "type": "email_spoofing_exposure",
+        "severity": "high",
+        "detail": "Domain hosts an active web presence but lacks email authentication protection (SPF, DMARC), enabling malicious actors to forge spoofed emails",
+        "remediation": "Publish strict SPF records and deploy a DMARC policy with p=quarantine or p=reject enforcement",
+        "sources": [
+          {
+            "adapter": "emailauth.check",
+            "checked_at": "2026-08-22T16:14:59.174Z"
+          }
+        ]
+      },
+      {
+        "type": "weak_cryptographic_perimeter",
+        "severity": "high",
+        "detail": "TLS configuration evaluated at Grade F: TLS handshake failed: connect ECONNREFUSED 45.33.32.156:443",
+        "remediation": "Upgrade to TLSv1.3, disable deprecated ciphers, and ensure certificates are renewed prior to expiration",
+        "sources": [
+          {
+            "adapter": "sslabs.scan",
+            "checked_at": "2026-08-22T16:14:59.180Z"
+          }
+        ]
+      }
+    ],
+    "raw_summary": {
+      "tls_grade": "F",
+      "days_remaining": null,
+      "missing_headers": [
+        "Strict-Transport-Security",
+        "Content-Security-Policy",
+        "X-Frame-Options",
+        "X-Content-Type-Options",
+        "Referrer-Policy",
+        "Permissions-Policy"
+      ],
+      "open_ports": [],
+      "subdomains_count": 1,
+      "stale_subdomains": 1,
+      "dmarc_policy": "none",
+      "breach_count": 0
+    },
+    "scanned_at": "2026-08-22T16:14:59.162Z"
+  }
+]
